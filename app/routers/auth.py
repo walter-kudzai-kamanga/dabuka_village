@@ -88,10 +88,13 @@ async def login(
     refresh_token = create_refresh_token(user.id)
     
     return {
+       
         "access_token": access_token,
         "token_type": "bearer",
         "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,  # in seconds
-        "refresh_token": refresh_token
+        "refresh_token": refresh_token,
+        "username": user.username,
+        "community_id": user.community_id
     }
 
 @router.post("/refresh", response_model=Token)
@@ -132,7 +135,9 @@ async def refresh_token(
         "access_token": access_token,
         "token_type": "bearer",
         "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        "refresh_token": new_refresh_token
+        "refresh_token": new_refresh_token,
+        "username": user.username,
+        "community_id": user.community_id
     }
 
 @router.get("/me", response_model=UserResponse)
