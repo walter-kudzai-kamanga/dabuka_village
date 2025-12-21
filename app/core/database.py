@@ -31,10 +31,22 @@ def get_db():
     db: Session = SessionLocal()
     try:
         yield db
+    finally:
+        db.close()
+
+@contextmanager
+def get_db_context():
+    """
+    Context manager for database sessions.
+    Use this for non-FastAPI contexts.
+    """
+    db = SessionLocal()
+    try:
+        yield db
         db.commit()
-    except Exception:
+    except Exception as e:
         db.rollback()
-        raise
+        raise e
     finally:
         db.close()
 

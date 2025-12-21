@@ -4,7 +4,7 @@ from typing import List
 from uuid import uuid4
 from datetime import datetime
 from app.schemas import InvoiceResponse
-from app.core.database import SessionLocal
+from app.core.database import SessionLocal, get_db
 from app.core.tenant import current_tenant
 from app.core.subscription import enforce_invoice_limit
 from app.models.invoice import Invoice
@@ -16,31 +16,6 @@ router = APIRouter(
     prefix="/invoices",
     tags=["Invoices"]
 )
-
-@router.get("/", response_model=List[InvoiceResponse])
-async def list_invoices(
-    skip: int = 0,
-    limit: int = 100,
-    current_user: User = Depends(get_current_user),ing
-    db: Session = Depends(get_db)
-):
-    
-    invoices = db.query(Invoice)\
-        .filter(Invoice.tenant_id == current_user.community_id)\
-        .offset(skip)\
-        .limit(limit)\
-        .all()
-    return invoices
-# -------------------------
-# Database Dependency
-# -------------------------
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
 
 # -------------------------
 # List Invoices
