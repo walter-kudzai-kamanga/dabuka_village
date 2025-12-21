@@ -3,7 +3,7 @@ from app.core.database import Base, engine
 from app.core.middleware import TenantMiddleware
 from app.core.rate_limit import RateLimitMiddleware
 from app.routers import auth, invoices, payments, expenses, reports, webhooks
-from app.models import owner, property
+from app.models import owner, property, resident, invoice, subscription, payment, tenant, user
 app = FastAPI(title="Dabuka Village")
 
 app.add_middleware(TenantMiddleware)

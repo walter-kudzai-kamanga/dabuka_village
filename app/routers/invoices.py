@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 from uuid import uuid4
 from datetime import datetime
-
+from app.schemas import InvoiceResponse
 from app.core.database import SessionLocal
 from app.core.tenant import current_tenant
 from app.core.subscription import enforce_invoice_limit
@@ -33,35 +33,41 @@ def get_db():
 # -------------------------
 @router.get(
     "/",
-    status_code=status.HTTP_200_OK
+    status_code=status.HTTP_200_OK,
+    response_model=List[InvoiceResponse] 
 )
 def list_invoices(
     db: Session = Depends(get_db)
 ):
     tenant_id = current_tenant.get()
-
-    invoices = (
-        db.query(Invoice)
-        .filter(Invoice.tenant_id == tenant_id)
-        .order_by(Invoice.created_at.desc())
-        .all()
-    )
-
-    return {
-        "count": len(invoices),
-        "data": [
-            {
-                "invoice_id": inv.id,
-                "property_id": inv.property_id,
-                "amount": inv.amount,
-                "status": inv.status,
-                "created_at": inv.created_at
-            }
-            for inv in invoices
-        ]
-    }
-
-
+    
+    if not tenant_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="X-Tenant-ID header is required"
+        )
+    
+    # Query invoices for the current tenant, ordered by date (newest first)
+    db_invoices = db.query(Invoice).filter(
+        Invoice.tenant_id == tenant_id
+    ).order_by(Invoice.date.desc()).all()
+    
+    # Format the response to match InvoiceResponse schema
+    invoices = []
+    for db_invoice in db_invoices:
+        invoice_data = {
+            "id": db_invoice.id,
+            "date": db_invoice.date.isoformat(),
+            "dueDate": db_invoice.due_date.isoformat(),
+            "amount": float(db_invoice.amount) if db_invoice.amount is not None else 0.0,
+            "status": db_invoice.status,
+            "description": db_invoice.description,
+            "items": db_invoice.items or [],
+            "paidDate": db_invoice.paid_date.isoformat() if db_invoice.paid_date else None
+        }
+        invoices.append(invoice_data)
+    
+    return invoices
 # -------------------------
 # Get Single Invoice
 # -------------------------

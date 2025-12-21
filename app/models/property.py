@@ -18,8 +18,7 @@ class Property(Base):
 
     # Relationships
     owner = relationship("Owner", back_populates="properties")
-    residents = relationship("Resident", back_populates="property", cascade="all, delete-orphan")
-
+    residents = relationship("Resident", back_populates="property", cascade="all, delete-orphan", lazy="selectin")
     # Audit
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

@@ -12,14 +12,15 @@ class Resident(Base):
     phone_number = Column(String, nullable=True)
 
     # Tenant
-    community_id = Column(String, nullable=False, index=True)
-
+  
+    # Tenant relationship
+    tenant_id = Column(String, ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    tenant = relationship("Tenant", back_populates="residents")
     # Foreign Keys
     property_id = Column(String, ForeignKey("properties.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
-    property = relationship("Property", back_populates="residents")
-
+    property = relationship("Property", back_populates="residents", lazy="selectin")
     # Ownership status (true if owns the property, false if tenant)
     owns_property = Column(Boolean, default=False)
 
