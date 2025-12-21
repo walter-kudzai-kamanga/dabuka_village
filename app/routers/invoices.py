@@ -10,13 +10,27 @@ from app.core.subscription import enforce_invoice_limit
 from app.models.invoice import Invoice
 from app.models.property import Property
 from app.models.subscription import Subscription
-
+from app.core.security import get_current_user 
+from app.models.user import User
 router = APIRouter(
     prefix="/invoices",
     tags=["Invoices"]
 )
 
-
+@router.get("/", response_model=List[InvoiceResponse])
+async def list_invoices(
+    skip: int = 0,
+    limit: int = 100,
+    current_user: User = Depends(get_current_user),ing
+    db: Session = Depends(get_db)
+):
+    
+    invoices = db.query(Invoice)\
+        .filter(Invoice.tenant_id == current_user.community_id)\
+        .offset(skip)\
+        .limit(limit)\
+        .all()
+    return invoices
 # -------------------------
 # Database Dependency
 # -------------------------
