@@ -55,8 +55,9 @@ class Tenant(Base):
     email = Column(String(255), nullable=True)
     phone = Column(String(50), nullable=True)
     address = Column(Text, nullable=True)
-# In Tenant class, add this relationship
+    # Relationships
     residents = relationship("Resident", back_populates="tenant", cascade="all, delete-orphan")
+    invoices = relationship("Invoice", back_populates="tenant", cascade="all, delete-orphan")
     # -------------------------
     # Branding (PDFs, Emails)
     # -------------------------
